@@ -397,6 +397,19 @@ template <std::floating_point T, vec2_like<T> Viewport>
     return Vec2<T>{ half.x + half.x * clip.x / clip.w, half.y - half.y * clip.y / clip.w };
 }
 
+template <std::floating_point T, vec2_like<T> Viewport>
+[[nodiscard]] constexpr bool in_viewport(const Vec2<T>& point, const Viewport& viewport) noexcept {
+    return point.x >= T{ 0 } && point.y >= T{ 0 } && point.x <= static_cast<T>(viewport.x) && point.y <= static_cast<T>(viewport.y);
+}
+
+template <std::floating_point T>
+[[nodiscard]] T bearing(const Mat4x4<T>& view_projection, const Vec3<T>& eye, const Vec3<T>& world) noexcept {
+    const Vec3<T> right{ view_projection.column0.x, T{ 0 }, view_projection.column2.x };
+    const Vec3<T> forward{ -right.z, T{ 0 }, right.x };
+    const Vec3<T> offset = world - eye;
+    return std::atan2(offset.dot(right), offset.dot(forward));
+}
+
 } // namespace projection
 
 } // namespace volk::math
