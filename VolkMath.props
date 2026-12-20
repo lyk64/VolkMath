@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Import after Microsoft.Cpp.props:  <Import Project="external\VolkMath\VolkMath.props" />
+  If more than one copy of VolkMath is imported, the first wins; set VolkMathDir first to pick one.
+-->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <PropertyGroup Condition="'$(VolkMathDir)' == ''">
+    <VolkMathDir>$(MSBuildThisFileDirectory)</VolkMathDir>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(VolkMathDir)' == '$(MSBuildThisFileDirectory)'">
+    <ExternalIncludePath>$(VolkMathDir)include;$(ExternalIncludePath)</ExternalIncludePath>
+  </PropertyGroup>
+
+  <Target Name="VolkMathCheckCompileSettings" BeforeTargets="ClCompile" Condition="'@(ClCompile)' != ''">
+    <ItemGroup>
+      <_VolkMathCheckedSource Include="@(ClCompile)" Condition="'%(ClCompile.ExcludedFromBuild)' != 'true' and '%(ClCompile.CompileAs)' != 'CompileAsC'" />
+    </ItemGroup>
+    <Error Code="VOLKMATH001"
+           Condition="'%(_VolkMathCheckedSource.LanguageStandard)' == '' or '%(_VolkMathCheckedSource.LanguageStandard)' == 'Default' or '%(_VolkMathCheckedSource.LanguageStandard)' == 'stdcpp14' or '%(_VolkMathCheckedSource.LanguageStandard)' == 'stdcpp17'"
+           Text="VolkMath requires C++20 or later, but this project compiles as '%(_VolkMathCheckedSource.LanguageStandard)'. Set C/C++ > Language > C++ Language Standard to ISO C++20 (/std:c++20) or later." />
+  </Target>
+
+</Project>
