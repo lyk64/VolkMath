@@ -24,7 +24,13 @@ A header-only vector, matrix, and angle math library for C++20.
 
 ## Usage
 
-VolkMath is header-only. Add it as a submodule and put `external\VolkMath\include` in your project's **Additional Include Directories**:
+VolkMath is header-only and needs C++20. Add it as a submodule and import its props file after `Microsoft.Cpp.props` in your `.vcxproj`:
+
+```xml
+<Import Project="external\VolkMath\VolkMath.props" />
+```
+
+Then include it:
 
 ```cpp
 #include <VolkMath/math.hh>
