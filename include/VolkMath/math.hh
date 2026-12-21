@@ -388,6 +388,20 @@ constexpr Vec2<T>& normalize_angles(Vec2<T>& vector) noexcept {
 
 namespace projection {
 
+template <std::floating_point T>
+[[nodiscard]] Mat4x4<T> view_projection(const Vec3<T>& origin, const Vec3<T>& forward, const Vec3<T>& right, const Vec3<T>& up, std::type_identity_t<T> horizontal_fov_deg, std::type_identity_t<T> aspect_ratio) noexcept {
+    const T scale = T{ 1 } / std::tan(angle::deg_to_rad(horizontal_fov_deg * T{ 0.5 }));
+    const Vec3<T> scaled_right = right * scale;
+    const Vec3<T> scaled_up = up * (scale * aspect_ratio);
+
+    return {
+        { scaled_right.x, scaled_up.x, T{ 0 }, forward.x },
+        { scaled_right.y, scaled_up.y, T{ 0 }, forward.y },
+        { scaled_right.z, scaled_up.z, T{ 0 }, forward.z },
+        { -scaled_right.dot(origin), -scaled_up.dot(origin), T{ 0 }, -forward.dot(origin) },
+    };
+}
+
 template <std::floating_point T, vec2_like<T> Viewport>
 [[nodiscard]] constexpr std::optional<Vec2<T>> world_to_screen(const Mat4x4<T>& view_projection, const Vec3<T>& world, const Viewport& viewport, std::type_identity_t<T> min_w = T{ 0.001 }) noexcept {
     const Vec4<T> clip = view_projection.transform_point(world);
