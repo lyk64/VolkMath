@@ -278,11 +278,34 @@ struct Triangle {
 };
 
 template <std::floating_point T>
+struct Bounds2D {
+    Vec2<T> min{ std::numeric_limits<T>::infinity(), std::numeric_limits<T>::infinity() };
+    Vec2<T> max{ -std::numeric_limits<T>::infinity(), -std::numeric_limits<T>::infinity() };
+
+    constexpr void expand(const Vec2<T>& p) noexcept {
+        min.x = (std::min)(min.x, p.x); max.x = (std::max)(max.x, p.x);
+        min.y = (std::min)(min.y, p.y); max.y = (std::max)(max.y, p.y);
+    }
+};
+
+template <std::floating_point T>
 struct AABB {
     Vec3<T> min{ std::numeric_limits<T>::infinity(), std::numeric_limits<T>::infinity(), std::numeric_limits<T>::infinity() };
     Vec3<T> max{ -std::numeric_limits<T>::infinity(), -std::numeric_limits<T>::infinity(), -std::numeric_limits<T>::infinity() };
 
     [[nodiscard]] constexpr Vec3<T> extent() const noexcept { return max - min; }
+
+    [[nodiscard]] constexpr AABB padded(T amount) const noexcept {
+        const Vec3<T> padding{ amount, amount, amount };
+        return { min - padding, max + padding };
+    }
+
+    [[nodiscard]] constexpr std::array<Vec3<T>, 8> corners() const noexcept {
+        return { {
+            { min.x, min.y, min.z }, { max.x, min.y, min.z }, { min.x, max.y, min.z }, { max.x, max.y, min.z },
+            { min.x, min.y, max.z }, { max.x, min.y, max.z }, { min.x, max.y, max.z }, { max.x, max.y, max.z },
+        } };
+    }
 
     constexpr void expand(const Vec3<T>& p) noexcept {
         min.x = (std::min)(min.x, p.x); max.x = (std::max)(max.x, p.x);
@@ -409,6 +432,21 @@ template <std::floating_point T, vec2_like<T> Viewport>
 
     const Vec2<T> half{ static_cast<T>(viewport.x) * T{ 0.5 }, static_cast<T>(viewport.y) * T{ 0.5 } };
     return Vec2<T>{ half.x + half.x * clip.x / clip.w, half.y - half.y * clip.y / clip.w };
+}
+
+template <std::floating_point T>
+using BoxCorners = std::array<Vec2<T>, 8>;
+
+template <std::floating_point T, std::invocable<const Vec3<T>&> Project>
+    requires std::same_as<std::invoke_result_t<Project&, const Vec3<T>&>, std::optional<Vec2<T>>>
+[[nodiscard]] constexpr std::optional<BoxCorners<T>> project_corners(const std::array<Vec3<T>, 8>& corners, Project project) {
+    BoxCorners<T> screen;
+    for (std::size_t i = 0; i < corners.size(); ++i) {
+        const auto corner = project(corners[i]);
+        if (!corner) return std::nullopt;
+        screen[i] = *corner;
+    }
+    return screen;
 }
 
 template <std::floating_point T, vec2_like<T> Viewport>
