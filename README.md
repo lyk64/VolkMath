@@ -10,6 +10,7 @@ A header-only vector, matrix, and angle math library for C++20.
 - **Quaternions & matrices**
   - Quaternion multiplication, conjugate, and vector rotation on `Vec4`
   - `Mat3x3` built from a quaternion, with transpose, multiplication, and vector transforms
+  - `Mat3x4` point transforms, stored by row
   - `Mat4x4` point transforms
   - `OrientedScale` and `Transform` (rotation + position)
 

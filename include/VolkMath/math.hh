@@ -219,6 +219,22 @@ struct Mat3x3 {
 };
 
 template <std::floating_point T>
+struct Mat3x4 {
+    Vec4<T> row0{};
+    Vec4<T> row1{};
+    Vec4<T> row2{};
+
+    [[nodiscard]] constexpr Vec3<T> x_axis() const noexcept { return { row0.x, row1.x, row2.x }; }
+    [[nodiscard]] constexpr Vec3<T> y_axis() const noexcept { return { row0.y, row1.y, row2.y }; }
+    [[nodiscard]] constexpr Vec3<T> z_axis() const noexcept { return { row0.z, row1.z, row2.z }; }
+    [[nodiscard]] constexpr Vec3<T> origin() const noexcept { return { row0.w, row1.w, row2.w }; }
+
+    [[nodiscard]] constexpr Vec3<T> transform_point(const Vec3<T>& p) const noexcept {
+        return x_axis() * p.x + y_axis() * p.y + z_axis() * p.z + origin();
+    }
+};
+
+template <std::floating_point T>
 struct Mat4x4 {
     Vec4<T> column0{};
     Vec4<T> column1{};
@@ -262,6 +278,7 @@ using Vec2d = Vec2<double>;
 using Vec3d = Vec3<double>;
 using Vec4d = Vec4<double>;
 using Mat3x3f = Mat3x3<float>;
+using Mat3x4f = Mat3x4<float>;
 using Mat4x4f = Mat4x4<float>;
 
 namespace geometry {
